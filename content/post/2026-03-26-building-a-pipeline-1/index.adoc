@@ -98,6 +98,16 @@ class LoadProducts(CSVLoad2Neo4jTask):
 <2> The etl-lib works with batches for improved performance, hence we need to `UNWIND` the batches in the first line. The batch size defaults to 5000 but can be configured via an init param.
 
 
+Internally, that `CSVLoad2Neo4jTask` class is composed of multiple `BatchProcessor` instances, that, when their `get_batch()` function is called either call their predecessors `get_batch()` or load data from external sources, as with the `CSVBatchSource`. BatchProcessors `yield` arrays of dict's. There is one BatchProcessor at the end of the chain that is called by the Containing Task and handles the reporting.
+
+See the image below for a visualization of the concept.
+
+[#img-composing, role="img-responsive"]
+.Composing a Task
+image::img/batchprocessors.png[Composing a Task]
+
+This structure allows to quickly build new Tasks from existing BatchProcessors. It also simplifies testing.
+
 == Building the pipeline
 The above `LoadProducts` class can not run on its own; it needs to be part of a pipeline and have access to an `ETLContext` instance, which provides access to databases, logging and so on:
 
@@ -142,7 +152,7 @@ def main(ctx, input_directory):
 <6> Register the task tree with the reporter, so that statistics can be gathered and reported.
 <7> Start the pipeline
 
-The full sample code for this demo can be found at https://codeberg.org/taseroth/etl-pipeline. Look at the tag `v1..` as this represents the version used in this blog post.
+The full sample code for this demo can be found at https://codeberg.org/taseroth/etl-pipeline/src/tag/v1. Tagged with `v1`.
 
 We need to pass the connection details to that Python code. This can be done via CLI parameters or by adding the following to `.env`:
 [source, bash]
@@ -327,5 +337,7 @@ Commands:
 For more information use the `--help` on the cli.
 
 In the next part, we will look at more advanced features of the Neo4j-ETL-Lib.
+
+Update 2025-05-09: Explain Task composing
 
 
