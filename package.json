@@ -1,11 +1,6 @@
 {
-  "scripts": {
-    "hugo": "PATH=\"$PWD/node_modules/.bin:$PATH\" hugo",
-    "build": "npm run hugo -- --gc --minify --cleanDestinationDir"
-  },
   "devDependencies": {
     "@asciidoctor/cli": "^4.0.0",
-    "@asciidoctor/core": "^3.0.4",
-    "sass-embedded": "^1.109.0"
+    "@asciidoctor/core": "^3.0.4"
   }
 }

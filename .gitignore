@@ -37,3 +37,4 @@ fabric.properties
 /node_modules/
 /resources/_gen/
 /.hugo_build.lock
+/.tools/

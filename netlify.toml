@@ -1,39 +1,20 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
-publish = "public"
-# Calls your package.json script: "build": "npm run hugo -- --gc --minify --cleanDestinationDir"
-command = "npm run build"
+  publish = "public"
+  command = "make build"
 
 [build.environment]
-HUGO_VERSION = "0.172.3"
-NODE_VERSION = "20"
+  HUGO_VERSION = "0.172.3"
+  DART_SASS_VERSION = "1.109.0"
 
-# --- production ---
-[context.production]
-command = "npm run build -- --gc --minify --cleanDestinationDir"
-[context.production.environment]
-HUGO_ENV = "production"
-HUGO_ENABLEGITINFO = "true"
-
-# --- split1 (if you use it) ---
-[context.split1]
-command = "npm run build -- --gc --minify --cleanDestinationDir --enableGitInfo"
-[context.split1.environment]
-HUGO_VERSION = "0.172.3"
-HUGO_ENV = "production"
-
-# --- deploy previews ---
 [context.deploy-preview]
-command = "npm run build -- --gc --minify --cleanDestinationDir --buildFuture -b $DEPLOY_PRIME_URL"
-[context.deploy-preview.environment]
-HUGO_VERSION = "0.172.3"
+  command = 'make build HUGO_ARGS="--buildFuture -b ${DEPLOY_PRIME_URL}"'
 
-# --- branch deploys ---
 [context.branch-deploy]
-command = "npm run build -- --gc --minify --cleanDestinationDir -b $DEPLOY_PRIME_URL"
-[context.branch-deploy.environment]
-HUGO_VERSION = "0.172.3"
+  command = 'make build HUGO_ARGS="-b ${DEPLOY_PRIME_URL}"'
 
 [[redirects]]
-from = "/npmjs/*"
-to = "/npmjs/"
-status = 200
+  from = "/npmjs/*"
+  to = "/npmjs/"
+  status = 200
