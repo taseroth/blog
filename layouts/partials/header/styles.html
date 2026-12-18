@@ -1,0 +1,29 @@
+{{/*
+  Root override of the theme styles partial. postCSS is omitted because the
+  project has no postcss.config, and Hugo v0.172 injects a Node ESM hook that
+  fails on the Node 20 release pinned for Asciidoctor. Minify handles the
+  production compression.
+*/}}
+{{ partial "header/styles-highlight.html" . }}
+
+{{ $silence := slice "import" "function-units" }}
+{{ if hugo.IsServer }}
+{{ $cssOpts := (dict "targetPath" "styles/main.css" "enableSourceMap" true "silenceDeprecations" $silence ) }}
+{{ $styles := resources.Get "scss/main.scss" | toCSS $cssOpts }}
+<link rel="stylesheet" href="{{ $styles.RelPermalink }}" media="screen">
+{{ else }}
+{{ $cssOpts := (dict "targetPath" "styles/main.css" "silenceDeprecations" $silence ) }}
+{{ $styles := resources.Get "scss/main.scss" | toCSS $cssOpts | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $styles.RelPermalink }}" integrity="{{ $styles.Data.Integrity }}" media="screen">
+{{ end }}
+<!--
+<link rel="stylesheet" href="{{ "css/hyde-hyde.css" | relURL }}">
+-->
+<link rel="stylesheet" href="{{ "css/print.css" | relURL }}" media="print">
+{{ with .Site.Params.toc }}
+  {{ if eq . "hugo" }}
+    <link rel="stylesheet" href="{{ "css/hugo-toc.css" | relURL }}">
+  {{ else if eq . "tocbot"}}
+    <link rel="stylesheet" href="{{ "css/tocbot.css" | relURL }}">
+  {{ end }}
+{{ end }}

@@ -1,4 +1,8 @@
 section#comments {
+  #mastodon-comments-list button + #comment-status {
+    margin-left: 0.5em;
+  }
+
   #comments-wrapper {
     margin: 1.5em 0;
     padding: 0 var(--card-padding);

@@ -35,3 +35,5 @@ fabric.properties
 
 /public/
 /node_modules/
+/resources/_gen/
+/.hugo_build.lock

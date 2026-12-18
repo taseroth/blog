@@ -1,5 +1,5 @@
 baseURL = "https://blog.faboo.org/"
-languageCode = "en-us"
+locale = "en-us"
 theme = "hyde-hyde"
 title = "Bert Radke"
 
@@ -26,7 +26,7 @@ username = "taseroth"
 [security]
 enableInlineShortcodes = false
 [security.exec]
-allow = ['^dart-sass-embedded$', '^go$', '^npx$', '^postcss$', '^asciidoctor$', '^git$']
+allow = ['^dart-sass-embedded$', '^sass$', '^go$', '^asciidoctor$', '^git$']
 osEnv = ['(?i)^(PATH|PATHEXT|APPDATA|TMP|TEMP|TERM)$']
 [security.funcs]
 getenv = ['^HUGO_']
@@ -41,6 +41,7 @@ urls = ['.*']
 ## Social Accounts
 [params.social]
     github = "taseroth"
+    codeberg = "taseroth"
     linkedin = "bert-radke-3a533736"
     stackoverflow = "132270/bert"
     email = "bert.radke@pm.me"

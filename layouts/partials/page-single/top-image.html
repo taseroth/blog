@@ -1,0 +1,31 @@
+{{ $page := . }}
+{{ $images := .Resources.ByType "image" }}
+{{ $header := $images.GetMatch "feature*" }}
+{{ with $header }}
+    {{ $effectiveWidths := slice }}
+    {{ range slice 400 800 1200 1600 }}
+        {{ if le . $header.Width }}
+            {{ $effectiveWidths = $effectiveWidths | append . }}
+        {{ end }}
+    {{ end }}
+    {{ if not $effectiveWidths }}
+        {{ $effectiveWidths = slice $header.Width }}
+    {{ end }}
+    {{ $webpSrcset := slice }}
+    {{ $jpegSrcset := slice }}
+    {{ $fallback := $header }}
+    {{ range $effectiveWidths }}
+        {{ $webp := $header.Resize (printf "%dx webp" .) }}
+        {{ $jpeg := $header.Resize (printf "%dx jpeg" .) }}
+        {{ $webpSrcset = $webpSrcset | append (printf "%s %dw" $webp.RelPermalink .) }}
+        {{ $jpegSrcset = $jpegSrcset | append (printf "%s %dw" $jpeg.RelPermalink .) }}
+        {{ $fallback = $jpeg }}
+    {{ end }}
+    {{ $sizes := "(min-width: 768px) calc(100vw - 20rem), calc(100vw - 3rem)" }}
+    <div class="top-image">
+        <picture>
+            <source type="image/webp" srcset="{{ delimit $webpSrcset ", " }}" sizes="{{ $sizes }}">
+            <img src="{{ $fallback.RelPermalink }}" srcset="{{ delimit $jpegSrcset ", " }}" sizes="{{ $sizes }}" width="{{ $fallback.Width }}" height="{{ $fallback.Height }}" loading="eager" decoding="async" fetchpriority="high" alt="{{ $page.Title }}">
+        </picture>
+    </div>
+{{ end }}

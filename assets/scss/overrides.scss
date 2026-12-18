@@ -1,0 +1,63 @@
+// Project-specific overrides layered on top of the theme styles.
+
+.top-image {
+  margin: 0 0 2rem;
+  width: 100%;
+}
+
+.top-image picture {
+  display: block;
+  width: 100%;
+}
+
+.top-image img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+.sidebar .social .icon-codeberg {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+  fill: currentColor;
+}
+
+.post {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.post pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.post table.tableblock {
+  max-width: 100%;
+  table-layout: fixed;
+}
+
+.post table.tableblock th,
+.post table.tableblock td {
+  overflow-wrap: anywhere;
+}
+
+// Narrow screens make the table scroll inside its own box so that its
+// columns keep a readable minimum width instead of squashing.
+@media (max-width: 767px) {
+  .post table.tableblock {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    table-layout: auto;
+  }
+
+  .post table.tableblock th,
+  .post table.tableblock td {
+    min-width: 7rem;
+  }
+}

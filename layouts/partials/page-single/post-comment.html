@@ -3,7 +3,7 @@
   <h2>Comments</h2>
   <p>With an account on the Fediverse or Mastodon, you can respond to this <a href="https://{{ .host }}/@{{ .username }}/{{ .id }}">post</a>.</p>
 
-  <p id="mastodon-comments-list"><button id="load-comment">Load comments</button></p>
+  <p id="mastodon-comments-list"><button id="load-comment">Load comments</button><span id="comment-status" role="status"></span></p>
   <div id="comments-wrapper">
     <noscript><p>Loading comments relies on JavaScript. Try enabling JavaScript and reloading, or visit <a href="https://{{ .host }}/@{{ .username }}/{{ .id }}">the original post</a> on Mastodon.</p></noscript>
   </div>
@@ -47,9 +47,17 @@
 
     function loadComments() {
       let commentsWrapper = document.getElementById("comments-wrapper");
-      document.getElementById("load-comment").innerHTML = "Loading";
+      let loader = document.getElementById("mastodon-comments-list");
+      let button = document.getElementById("load-comment");
+      let statusMessage = document.getElementById("comment-status");
+      button.disabled = true;
+      button.textContent = "Loading";
+      statusMessage.textContent = "";
       fetch('https://{{ .host }}/api/v1/statuses/{{ .id }}/context')
         .then(function(response) {
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
           return response.json();
         })
         .then(function(data) {
@@ -62,7 +70,6 @@
             commentsWrapper.innerHTML = "";
 
             descendants.forEach(function(status) {
-              console.log(descendants)
               if( status.account.display_name.length > 0 ) {
                 status.account.display_name = escapeHtml(status.account.display_name);
                 status.account.display_name = emojify(status.account.display_name, status.account.emojis);
@@ -182,7 +189,16 @@
 
               commentsWrapper.innerHTML += DOMPurify.sanitize(comment.outerHTML);
             });
+            loader.remove();
+          } else {
+            button.remove();
+            statusMessage.textContent = "No comments yet.";
           }
+        })
+        .catch(function() {
+          button.disabled = false;
+          button.textContent = "Load comments";
+          statusMessage.textContent = "Could not load comments.";
         });
     }
     document.getElementById("load-comment").addEventListener("click", loadComments);
