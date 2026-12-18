@@ -1,0 +1,137 @@
++++
+title= "Introducing SkemaDok"
+slug= "introducing-skemadok"
+description = "A Neo4j schema gathering and documentation tool"
+date= 2026-12-18T21:45:10+01:00
+lastmod= 2026-12-19T00:32:23+01:00
+tags = [ "Documentation", "Neo4j", "Java"]
+layout= "post"
+type=  "post"
+draft= true
+[comments]
+host= "chaos.social"
+username= "taseroth"
+id=1234
+
+[[resources]]
+  name = "feature"
+  src = "img/header.jpg"
++++
+
+https://github.com/neo-technology-field/SkemaDok[SkemaDok] is a tool that captures the schema of a live Neo4j database and turns it into documentation. A small collector writes labels, relationship types, properties, constraints and indexes to a plain JSON file. The customer can review that file before sharing it. You then annotate the entities and diagrams in a browser-based editor, and generate the result as AsciiDoc, Markdown, HTML or DOCX. In addition, the gathered schema information can be used to seed a new database with a scale factor.
+
+== Why I built it
+
+In my work as a consulting engineer at Neo4j, my team typically needs to know the schema of the graph. Neo4j has some capabilities for this, but they are often not sufficient. What I'm looking for is not only which labels, relationships and properties exist. I also need to know which labels exist together on nodes, which relationships connect which labels, and which properties belong to which labels.
+Since Neo4j is 'schema-optional', this data is not readily available.
+
+In addition, in most of my engagements I cannot connect to the customer databases, so exploration is not possible either. Customers typically walk me through the graph, but critical information is often not passed along.
+
+== Collecting the data
+
+SkemaDok solves this by connecting to the database and sampling the data. The output is a JSON file with statistics about the graph, including:
+
+* Labels
+* Relationships
+* How they interact
+* Co-existence of labels
+* Properties per label and relationship type
+* Value distributions of these properties
+* Indexes and constraints
+
+It also includes heuristics to detect typical patterns such as tagging labels and label hierarchies.
+
+NOTE: Tagging labels are often used in graph modelling, either for https://neo4j.com/docs/operations-manual/current/authentication-authorization/manage-privileges/[RBAC] or as simple boolean flags.
+
+NOTE: Hierarchies are labels that occur in pairs, where one label adds properties to the parent label.
+
+All this information can be reviewed by the customer to check whether it includes sensitive data. The source is public, so the tool itself can also be audited. The collector JAR is small and needs read access only. It uses built-in Neo4j procedures and commands, and does not write to the database or use APOC.
+
+SkemaDok has one more heuristic: it tries to detect the (in)famous modelling trick of putting variables in relationship types. My earliest knowledge of this is from https://maxdemarzi.com/2017/03/30/building-a-twitter-clone-with-neo4j-part-one/[Max Demarzi's blog]. Such a graph has relationship types such as `POSTED_ON_2017_03_31`. I have seen models with thousands of relationship types because of this trick. Luckily, it is not really needed anymore, but such models still exist. Any sampling or visualisation that does not detect this is painful to use. Trust me, I have been there.
+
+== Documenting
+
+The second part of SkemaDok is about building documentation. You enrich the gathered JSON file through a UI. This enrichment includes fields such as a description and a data source for each entity. The repository also contains a https://github.com/neo-technology-field/SkemaDok/blob/main/docs/annotate-schema-prompt.md[Markdown file with instructions for an LLM agent]. If the application code that writes to the graph is available, the agent can fill in this information.
+
+Graphs shine when one connects data points from multiple data sources, because the resulting graph allows insights that the separate data sources cannot provide. The resulting data models (everyone calls them ontologies nowadays) often involve many labels and relationships. Trying to display them in a single image does not help understanding.
+
+SkemaDok has the concept of views. One can place labels and relationships that explain a certain domain of the model (ontology, duh) on one canvas, together with a description for this view. The user can select which properties to include.
+
+Of course, annotations provided earlier for labels, relationships and properties are independent of views and do not need to be repeated.
+
+See the screenshot below for an example.
+
+[#img-view, role="img-responsive image-preview"]
+.SkemaDok Views
+image::img/views-thumb.webp[alt="SkemaDok Views", link=img/views.png]
+
+With views, the data model can be decomposed into smaller explainable parts.
+
+The described heuristics can be used in the views and changed via the UI if the detection heuristic was not correct. The images below show the options for displaying hierarchies. They make it clear which labels add properties.
+
+[.image-pair]
+--
+[#img-hierarchy-box, role="img-responsive image-preview"]
+.Hierarchy as Box
+image::img/hierarchy-box-thumb.webp[alt="Hierarchy as box", link=img/hierarchy-box.png]
+
+[#img-hierarchy-edge, role="img-responsive image-preview"]
+.Hierarchy as Edge
+image::img/hierarchy-edge-thumb.webp[alt="Hierarchy as Edge", link=img/hierarchy-edge.png]
+--
+
+Tagging labels are displayed inside the labels they tag, as pills next to the label name.
+
+[#img-tagging, role="img-responsive image-preview"]
+.Tagging Labels
+image::img/tagging-thumb.webp[alt="Tagging Labels", link=img/tagging.png]
+
+Of course, you can merge a new snapshot with an already annotated file using the `merge` command, so the work of annotating is not lost. Annotations stay when entities are removed and return later.
+
+== Generating the documentation
+
+Once the views are created and the data annotated, documentation can be generated. It includes the views with their descriptions and all the labels, relationships and properties as tables.
+
+Multiple formats are available. The HTML option generates a single self-contained file, which can also be used to create a PDF version. A sample of the generated documentation is available as a link:img/documentation.pdf[PDF].
+
+[#img-generation, role="img-responsive image-preview"]
+.Documentation Generation
+image::img/generate-thumb.webp[alt="Generate", link=img/generate.png]
+
+The image below shows an excerpt of the generated documentation for labels and relationships.
+
+[#img-docu, role="img-responsive image-preview"]
+.Documentation Excerpt
+image::img/docu-thumb.webp[alt="Documentation excerpt", link=img/docu.png]
+
+== Seeding a database from a schema file
+
+SkemaDok can also build a Neo4j database from a captured `schema.json`. The `seed` command creates it over Bolt and scales node and relationship counts by a factor, so a small local copy or a larger stress-test instance comes from the same file.
+
+It uses the sampled value distributions captured during collection, which makes the generated data realistic enough for Cypher optimisation, schema adaptations and migration tests without another collection run against the source system.
+
+For large databases, `seed-bulk` writes Parquet files for `neo4j-admin database import full`.
+
+It reproduces labels, relationship types, counts, tags, hierarchies, constraints and indexes. Some details of the source are not reproduced. See the https://github.com/neo-technology-field/SkemaDok/blob/main/docs/seeding.md[seeding documentation] for the limits.
+
+== Trying it
+
+Download the collector JAR and/or the full application JAR from the https://github.com/neo-technology-field/SkemaDok/releases[releases page]. Java 21 or later is required. In the commands below, replace `<version>` with the release version you downloaded.
+
+Do not run the collector as an admin user. Follow the https://github.com/neo-technology-field/SkemaDok#create-a-read-only-user[instructions to create a read-only user] first.
+
+Give the collector JAR to the customer, or run it yourself:
+
+[source,bash]
+----
+java -jar skemadok-collector-<version>.jar collect --uri bolt://localhost:7687 --username skemadok --password --output schema.json
+----
+
+Open the annotated file in the UI:
+
+[source,bash]
+----
+java -jar skemadok-<version>.jar ui --schema schema.json
+----
+
+The UI is available at `http://localhost:8282`. The repository has the full instructions, and feedback and pull requests are welcome.

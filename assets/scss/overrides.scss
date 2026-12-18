@@ -36,6 +36,75 @@
   overflow-x: auto;
 }
 
+.post .openblock.image-pair > .content {
+  display: grid;
+  grid-template-columns: repeat(2, 14rem);
+  justify-content: center;
+  gap: 2rem;
+  align-items: end;
+}
+
+.post .openblock.image-pair .imageblock {
+  margin-bottom: 1rem;
+}
+
+.post .imageblock.image-preview img {
+  width: min(100%, 26rem);
+  height: auto;
+}
+
+.post .imageblock.image-preview .content {
+  text-align: center;
+}
+
+.post .imageblock.image-preview a {
+  display: inline-block;
+  cursor: zoom-in;
+}
+
+.post a.image {
+  border-bottom: none;
+}
+
+.post .openblock.image-pair .imageblock.image-preview img {
+  width: auto;
+  height: 12rem;
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .post .openblock.image-pair > .content {
+    grid-template-columns: 1fr;
+  }
+
+  .post .openblock.image-pair .imageblock.image-preview img {
+    width: min(100%, 14rem);
+    height: auto;
+  }
+}
+
+dialog.lightbox {
+  max-width: 95vw;
+  max-height: 95vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+dialog.lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+dialog.lightbox img {
+  display: block;
+  max-width: 95vw;
+  max-height: 95vh;
+  width: auto;
+  height: auto;
+  margin: 0;
+  box-shadow: none;
+}
+
 .post table.tableblock {
   max-width: 100%;
   table-layout: fixed;
