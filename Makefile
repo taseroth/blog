@@ -22,12 +22,11 @@ check:
 	@node --version || (echo "ERROR: node is not installed" && exit 1)
 	@npm --version || (echo "ERROR: npm is not installed" && exit 1)
 	@echo "Node.js version: $$(node --version)"
-	@if [ "$$(node --version | cut -d. -f1 | tr -d 'v')" -ge 22 ]; then \
-		echo "ERROR: Node.js v22+ has ESM/CJS incompatibilities with @asciidoctor/cli v4 (yargs issue)."; \
-		echo ""; \
-		echo "  To fix this, please run the following command in your terminal first:"; \
-		echo "  $$ nvm install 20 && nvm use 20"; \
-		echo ""; \
+	@major=$$(node --version | cut -d. -f1 | tr -d 'v'); \
+	if [ "$$major" -lt 22 ] || [ "$$major" -ge 25 ]; then \
+		echo "ERROR: Use Node.js 22.19+ or Node.js 24 LTS."; \
+		echo "Node.js 25+ breaks @asciidoctor/cli v4 (yargs 17 issue)."; \
+		echo "Run: nvm install 24 && nvm use 24"; \
 		exit 1; \
 	fi
 	@npm list @asciidoctor/cli 2>/dev/null || true
