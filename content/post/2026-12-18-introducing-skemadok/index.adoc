@@ -7,7 +7,7 @@ lastmod= 2026-12-19T00:32:23+01:00
 tags = [ "Documentation", "Neo4j", "Java"]
 layout= "post"
 type=  "post"
-draft= true
+draft= false
 [comments]
 host= "chaos.social"
 username= "taseroth"
