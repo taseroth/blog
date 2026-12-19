@@ -44,7 +44,7 @@ urls = ['.*']
     codeberg = "taseroth"
     linkedin = "bert-radke-3a533736"
     stackoverflow = "132270/bert"
-    email = "bert.radke@pm.me"
+    email = "bert@faboo.org"
     mastodon = "https://chaos.social/@taseroth"
 
 [permalinks]
